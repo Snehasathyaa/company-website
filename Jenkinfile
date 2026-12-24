@@ -1,0 +1,59 @@
+
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = "nexaworks-website"
+        CONTAINER_NAME = "nexaworks-container"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Validate Files') {
+            steps {
+                sh '''
+                    test -f index.html
+                    test -f style.css
+                    test -f Dockerfile
+                '''
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} .
+                    docker tag ${IMAGE_NAME}:${BUILD_NUMBER} ${IMAGE_NAME}:latest
+                '''
+            }
+        }
+
+        stage('Deploy Container') {
+            steps {
+                sh '''
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        -p 8080:80 \
+                        ${IMAGE_NAME}:latest
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Website deployed successfully on port 8080.'
+        }
+
+        failure {
+            echo 'Website deployment failed. Check the Jenkins console output.'
+        }
+    }
+}
