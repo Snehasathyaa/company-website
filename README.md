@@ -78,11 +78,11 @@ The project uses a three-server architecture consisting of a Jenkins Controller,
 
 ## ☁️ AWS EC2 Server Configuration
 
-| Server | Private IP | Role |
-|---|---|---|
-| Jenkins Controller | 172.31.0.228 | Pipeline management |
-| Build Server | 172.31.5.230 | Docker build and push |
-| Deployment Server | 172.31.0.70 | Docker deployment |
+| Server | Role |
+|---|---|
+| Jenkins Controller  | Pipeline management |
+| Build Server | Docker build and push |
+| Deployment Server | Docker deployment |
 
 **Jenkins Agent Labels:**
 - `build-server`
